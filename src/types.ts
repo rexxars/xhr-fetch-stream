@@ -4,7 +4,7 @@
  * @public
  */
 export interface UrlLike {
-  href: string;
+  href: string
 }
 
 /**
@@ -16,7 +16,7 @@ export interface UrlLike {
 export type FetchLike = (
   url: string | UrlLike,
   init: FetchLikeInit,
-) => Promise<FetchLikeResponse>;
+) => Promise<FetchLikeResponse>
 
 /**
  * Minimal version of the `Response` type returned by `fetch()`.
@@ -24,11 +24,11 @@ export type FetchLike = (
  * @public
  */
 export interface FetchLikeResponse {
-  readonly body: { getReader(): ReaderLike } | null;
-  readonly url: string;
-  readonly status: number;
-  readonly redirected: boolean;
-  readonly headers: { get(name: string): string | null };
+  readonly body: {getReader(): ReaderLike} | null
+  readonly url: string
+  readonly status: number
+  readonly redirected: boolean
+  readonly headers: {get(name: string): string | null}
 }
 
 /**
@@ -41,21 +41,21 @@ export interface FetchLikeResponse {
 export interface FetchLikeInit {
   /** An AbortSignal to set request's signal. Typed as `any` because of polyfill inconsistencies. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  signal?: { aborted: boolean } | any;
+  signal?: {aborted: boolean} | any
 
   /** An object literal of request headers */
   headers?: {
-    [key: string]: string;
-  };
+    [key: string]: string
+  }
 
   /** A string indicating whether credentials will be sent with the request always, never, or only when sent to a same-origin URL. Sets request's credentials. */
-  credentials?: "include" | "omit" | "same-origin";
+  credentials?: 'include' | 'omit' | 'same-origin'
 
   /** Controls how the request is cached. */
-  cache?: "no-store";
+  cache?: 'no-store'
 
   /** A string indicating whether request follows redirects, results in an error upon encountering a redirect, or returns the redirect (in an opaque fashion). Sets request's redirect. */
-  redirect?: "error" | "follow" | "manual";
+  redirect?: 'error' | 'follow' | 'manual'
 }
 
 /**
@@ -65,7 +65,7 @@ export interface FetchLikeInit {
  */
 export interface ReaderLike {
   read(): Promise<
-    { done: false; value: unknown } | { done: true; value?: undefined }
-  >;
-  cancel(): Promise<void>;
+    {done: false; value: unknown} | {done: true; value?: undefined}
+  >
+  cancel(): Promise<void>
 }

@@ -1,326 +1,326 @@
-import { describe, it, expect } from "vitest";
-import { xhrFetch_ } from "../src/xhr-fetch-stream";
+import {describe, it, expect} from 'vitest'
+import {xhrFetch_} from '../src/xhr-fetch-stream'
 
-describe("xhrFetch with real XMLHttpRequest", () => {
-  it("should work with real API endpoint", async () => {
-    const apiUrl = "https://espenhov.api.sanity.io/v1/ping";
+describe('xhrFetch with real XMLHttpRequest', () => {
+  it('should work with real API endpoint', async () => {
+    const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
     const response = await xhrFetch_(apiUrl, {
       headers: {},
-      cache: "no-store",
-      redirect: "follow",
-      signal: { aborted: false },
-    });
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: {aborted: false},
+    })
 
-    expect(response.status).toBe(200);
-    expect(response.url).toBe(apiUrl);
+    expect(response.status).toBe(200)
+    expect(response.url).toBe(apiUrl)
 
     // Test streaming
-    const reader = response.body?.getReader();
-    expect(reader).toBeDefined();
+    const reader = response.body?.getReader()
+    expect(reader).toBeDefined()
 
     if (reader) {
-      const decoder = new TextDecoder();
-      const chunks: string[] = [];
+      const decoder = new TextDecoder()
+      const chunks: string[] = []
 
       while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+        const {done, value} = await reader.read()
+        if (done) break
         if (value) {
-          chunks.push(decoder.decode(value));
+          chunks.push(decoder.decode(value))
         }
       }
 
-      const fullText = chunks.join("");
-      expect(fullText).toBe("PONG");
+      const fullText = chunks.join('')
+      expect(fullText).toBe('PONG')
     }
-  });
+  })
 
-  it("should handle URL objects", async () => {
-    const apiUrl = new URL("https://espenhov.api.sanity.io/v1/ping");
+  it('should handle URL objects', async () => {
+    const apiUrl = new URL('https://espenhov.api.sanity.io/v1/ping')
 
     const response = await xhrFetch_(apiUrl, {
       headers: {},
-      cache: "no-store",
-      redirect: "follow",
-      signal: { aborted: false },
-    });
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: {aborted: false},
+    })
 
-    expect(response.status).toBe(200);
-    expect(response.url).toBe(apiUrl.href);
-  });
+    expect(response.status).toBe(200)
+    expect(response.url).toBe(apiUrl.href)
+  })
 
-  it("should handle abort signal", async () => {
-    const abortController = new AbortController();
-    const apiUrl = "https://espenhov.api.sanity.io/v1/ping";
+  it('should handle abort signal', async () => {
+    const abortController = new AbortController()
+    const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
     const fetchPromise = xhrFetch_(apiUrl, {
       headers: {},
-      cache: "no-store",
-      redirect: "follow",
+      cache: 'no-store',
+      redirect: 'follow',
       signal: abortController.signal,
-    });
+    })
 
     // Abort immediately
-    abortController.abort();
+    abortController.abort()
 
-    await expect(fetchPromise).rejects.toThrow("Aborted");
-  });
+    await expect(fetchPromise).rejects.toThrow('Aborted')
+  })
 
-  it("should handle credentials setting", async () => {
-    const apiUrl = "https://espenhov.api.sanity.io/v1/users/me";
+  it('should handle credentials setting', async () => {
+    const apiUrl = 'https://espenhov.api.sanity.io/v1/users/me'
 
     // This should not throw with credentials: include
     const response = await xhrFetch_(apiUrl, {
       headers: {},
-      cache: "no-store",
-      redirect: "follow",
-      credentials: "include",
-      signal: { aborted: false },
-    });
+      cache: 'no-store',
+      redirect: 'follow',
+      credentials: 'include',
+      signal: {aborted: false},
+    })
 
-    expect(response.status).toBe(200);
-  });
+    expect(response.status).toBe(200)
+  })
 
-  it("should stream response body progressively", async () => {
-    const apiUrl = "https://espenhov.api.sanity.io/v1/ping";
+  it('should stream response body progressively', async () => {
+    const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
     const response = await xhrFetch_(apiUrl, {
       headers: {},
-      cache: "no-store",
-      redirect: "follow",
-      signal: { aborted: false },
-    });
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: {aborted: false},
+    })
 
-    const reader = response.body?.getReader();
-    expect(reader).toBeDefined();
+    const reader = response.body?.getReader()
+    expect(reader).toBeDefined()
 
     if (reader) {
-      const decoder = new TextDecoder();
-      const chunks: string[] = [];
-      let chunkCount = 0;
+      const decoder = new TextDecoder()
+      const chunks: string[] = []
+      let chunkCount = 0
 
       while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+        const {done, value} = await reader.read()
+        if (done) break
         if (value) {
-          chunks.push(decoder.decode(value));
-          chunkCount++;
+          chunks.push(decoder.decode(value))
+          chunkCount++
         }
       }
 
-      const fullText = chunks.join("");
-      expect(fullText).toBe("PONG");
+      const fullText = chunks.join('')
+      expect(fullText).toBe('PONG')
       // We should get at least one chunk
-      expect(chunkCount).toBeGreaterThan(0);
+      expect(chunkCount).toBeGreaterThan(0)
     }
-  });
+  })
 
-  it("should handle reader cancellation", async () => {
-    const apiUrl = "https://espenhov.api.sanity.io/v1/ping";
+  it('should handle reader cancellation', async () => {
+    const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
     const response = await xhrFetch_(apiUrl, {
       headers: {},
-      cache: "no-store",
-      redirect: "follow",
-      signal: { aborted: false },
-    });
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: {aborted: false},
+    })
 
-    const reader = response.body?.getReader();
-    expect(reader).toBeDefined();
+    const reader = response.body?.getReader()
+    expect(reader).toBeDefined()
 
     if (reader) {
       // Cancel the reader
-      await reader.cancel();
+      await reader.cancel()
 
       // Reading after cancel should reject
-      await expect(reader.read()).rejects.toThrow("Aborted");
+      await expect(reader.read()).rejects.toThrow('Aborted')
     }
-  });
+  })
 
-  it("should set request headers correctly", async () => {
-    const apiUrl = "https://espenhov.api.sanity.io/v1/ping";
+  it('should set request headers correctly', async () => {
+    const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
     // This tests that headers don't cause errors
     const response = await xhrFetch_(apiUrl, {
-      headers: { "X-Custom-Header": "test-value" },
-      cache: "no-store",
-      redirect: "follow",
-      signal: { aborted: false },
-    });
+      headers: {'X-Custom-Header': 'test-value'},
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: {aborted: false},
+    })
 
-    expect(response.status).toBe(200);
-  });
+    expect(response.status).toBe(200)
+  })
 
-  describe("AbortController cancellation tests", () => {
+  describe('AbortController cancellation tests', () => {
     const EXPORT_ENDPOINT =
-      "https://espenhov.api.sanity.io/v1/data/export/production";
+      'https://espenhov.api.sanity.io/v1/data/export/production'
     const SSE_ENDPOINT =
-      "https://espenhov.api.sanity.io/v1/data/listen/production?query=1&evs_preamble=1";
-    const getSseUrl = (name: string = "") =>
+      'https://espenhov.api.sanity.io/v1/data/listen/production?query=1&evs_preamble=1'
+    const getSseUrl = (name: string = '') =>
       name
         ? `${SSE_ENDPOINT}&evs_last_event_id=${encodeURIComponent(name)}`
-        : SSE_ENDPOINT;
+        : SSE_ENDPOINT
 
-    it("should handle immediate cancellation before request starts", async () => {
-      const abortController = new AbortController();
+    it('should handle immediate cancellation before request starts', async () => {
+      const abortController = new AbortController()
 
       // Abort immediately before making the request
-      abortController.abort();
+      abortController.abort()
 
       await expect(
-        xhrFetch_(getSseUrl("immediate-before"), {
+        xhrFetch_(getSseUrl('immediate-before'), {
           headers: {},
-          cache: "no-store",
-          redirect: "follow",
+          cache: 'no-store',
+          redirect: 'follow',
           signal: abortController.signal,
         }),
-      ).rejects.toThrow("Aborted");
-    });
+      ).rejects.toThrow('Aborted')
+    })
 
-    it("should handle cancellation immediately after request starts", async () => {
-      const abortController = new AbortController();
+    it('should handle cancellation immediately after request starts', async () => {
+      const abortController = new AbortController()
 
-      const fetchPromise = xhrFetch_(getSseUrl("immediate-after"), {
+      const fetchPromise = xhrFetch_(getSseUrl('immediate-after'), {
         headers: {},
-        cache: "no-store",
-        redirect: "follow",
+        cache: 'no-store',
+        redirect: 'follow',
         signal: abortController.signal,
-      });
+      })
 
       // Abort very quickly after starting
-      setTimeout(() => abortController.abort(), 1);
+      setTimeout(() => abortController.abort(), 1)
 
-      await expect(fetchPromise).rejects.toThrow("Aborted");
-    });
+      await expect(fetchPromise).rejects.toThrow('Aborted')
+    })
 
-    it("should handle cancellation during streaming", async () => {
-      const abortController = new AbortController();
+    it('should handle cancellation during streaming', async () => {
+      const abortController = new AbortController()
 
-      const response = await xhrFetch_(getSseUrl("request-abort"), {
+      const response = await xhrFetch_(getSseUrl('request-abort'), {
         headers: {},
-        cache: "no-store",
-        redirect: "follow",
+        cache: 'no-store',
+        redirect: 'follow',
         signal: abortController.signal,
-      });
+      })
 
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(200)
 
-      const reader = response.body?.getReader();
-      expect(reader).toBeDefined();
+      const reader = response.body?.getReader()
+      expect(reader).toBeDefined()
 
       if (reader) {
-        const decoder = new TextDecoder();
-        const chunks: string[] = [];
-        let chunkCount = 0;
+        const decoder = new TextDecoder()
+        const chunks: string[] = []
+        let chunkCount = 0
 
         try {
           while (chunkCount < 3) {
-            const { done, value } = await reader.read();
+            const {done, value} = await reader.read()
             if (done) {
-              break;
+              break
             }
             if (value) {
-              chunks.push(decoder.decode(value));
-              chunkCount++;
+              chunks.push(decoder.decode(value))
+              chunkCount++
 
               // Now abort while streaming
               if (chunkCount === 1) {
-                abortController.abort();
+                abortController.abort()
               }
             }
           }
 
           // Next read should throw
-          await expect(reader.read()).rejects.toThrow("Aborted");
+          await expect(reader.read()).rejects.toThrow('Aborted')
         } catch (error) {
           // If we get an abort error during the initial reads, that's also valid
-          expect(error.name).toBe("AbortError");
+          expect(error.name).toBe('AbortError')
         }
       }
-    });
+    })
 
-    it("should handle reader cancellation during streaming", async () => {
+    it('should handle reader cancellation during streaming', async () => {
       try {
         const response = await xhrFetch_(EXPORT_ENDPOINT, {
           headers: {},
-          cache: "no-store",
-          redirect: "follow",
-          signal: { aborted: false },
-        });
+          cache: 'no-store',
+          redirect: 'follow',
+          signal: {aborted: false},
+        })
 
-        expect(response.status).toBe(200);
+        expect(response.status).toBe(200)
 
-        const reader = response.body?.getReader();
-        expect(reader).toBeDefined();
+        const reader = response.body?.getReader()
+        expect(reader).toBeDefined()
 
         if (reader) {
-          const decoder = new TextDecoder();
-          let chunkCount = 0;
+          const decoder = new TextDecoder()
+          let chunkCount = 0
 
           try {
             while (chunkCount < 2) {
-              const { done, value } = await reader.read();
-              if (done) break;
+              const {done, value} = await reader.read()
+              if (done) break
               if (value) {
-                decoder.decode(value); // Just decode, don't store
-                chunkCount++;
+                decoder.decode(value) // Just decode, don't store
+                chunkCount++
               }
             }
 
             // Cancel the reader mid-stream
-            await reader.cancel();
+            await reader.cancel()
 
             // Subsequent reads should reject
-            await expect(reader.read()).rejects.toThrow("Aborted");
+            await expect(reader.read()).rejects.toThrow('Aborted')
           } catch (error) {
             // Stream might end naturally or be cancelled - both are valid
-            expect(error.name).toBe("AbortError");
+            expect(error.name).toBe('AbortError')
           }
         }
       } catch (error) {
         // If we get an abort error, that's expected
-        expect(error.name).toBe("AbortError");
+        expect(error.name).toBe('AbortError')
       }
-    });
+    })
 
-    it("should handle multiple abort calls gracefully", async () => {
-      const abortController = new AbortController();
+    it('should handle multiple abort calls gracefully', async () => {
+      const abortController = new AbortController()
 
-      const fetchPromise = xhrFetch_(getSseUrl("multiple-abort"), {
+      const fetchPromise = xhrFetch_(getSseUrl('multiple-abort'), {
         headers: {},
-        cache: "no-store",
-        redirect: "follow",
+        cache: 'no-store',
+        redirect: 'follow',
         signal: abortController.signal,
-      });
+      })
 
       // Multiple abort calls should not cause issues
-      abortController.abort();
-      abortController.abort();
-      abortController.abort();
+      abortController.abort()
+      abortController.abort()
+      abortController.abort()
 
-      await expect(fetchPromise).rejects.toThrow("Aborted");
-    });
+      await expect(fetchPromise).rejects.toThrow('Aborted')
+    })
 
-    it("should handle cancellation with different timing", async () => {
+    it('should handle cancellation with different timing', async () => {
       // Test various timing scenarios
-      const timings = [10, 50, 100, 200];
+      const timings = [10, 50, 100, 200]
 
       for (const delay of timings) {
-        const abortController = new AbortController();
+        const abortController = new AbortController()
 
-        const fetchPromise = xhrFetch_(getSseUrl("abort-timing"), {
+        const fetchPromise = xhrFetch_(getSseUrl('abort-timing'), {
           headers: {},
-          cache: "no-store",
-          redirect: "follow",
+          cache: 'no-store',
+          redirect: 'follow',
           signal: abortController.signal,
-        });
+        })
 
         // Abort after specific delay
-        setTimeout(() => abortController.abort(), delay);
+        setTimeout(() => abortController.abort(), delay)
 
-        await expect(fetchPromise).rejects.toThrow("Aborted");
+        await expect(fetchPromise).rejects.toThrow('Aborted')
       }
-    });
-  });
-});
+    })
+  })
+})

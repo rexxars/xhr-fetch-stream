@@ -1,17 +1,17 @@
 /// <reference types="vitest" />
-import { defineConfig } from "vitest/config";
+import {defineConfig} from 'vitest/config'
 
 export default defineConfig({
   test: {
     browser: {
-      provider: "playwright",
+      provider: 'playwright',
       screenshotFailures: false,
       headless: true,
-      api: { port: 3333 },
-      instances: [{ browser: "chromium" }],
+      api: {port: 3333},
+      instances: [{browser: 'chromium'}],
     },
-    include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
     globals: true,
-    environment: "jsdom",
+    environment: 'jsdom',
   },
-});
+})
