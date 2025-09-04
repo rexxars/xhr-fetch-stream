@@ -8,11 +8,10 @@ export default defineConfig({
       provider: "playwright",
       screenshotFailures: false,
       headless: true,
-      api: {
-        port: 3333,
-      },
+      api: { port: 3333 },
     },
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
     globals: true,
+    environment: "jsdom",
   },
 });
