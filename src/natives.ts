@@ -49,7 +49,7 @@ export interface TextEncoderLike {
  */
 export function getTextEncoder(): TextEncoderLike {
   const g = globalThis as Record<string, unknown>
-  const TextEncoder = g.TextEncoder as unknown as {new (): TextEncoderLike}
+  const TextEncoder = g['TextEncoder'] as unknown as {new (): TextEncoderLike}
   if (
     !TextEncoder ||
     typeof TextEncoder !== 'function' ||
@@ -72,7 +72,7 @@ export function getXhr(
   xhr?: XmlHttpRequestLikeConstructor,
 ): XMLHttpRequestLike {
   const g = globalThis as Record<string, unknown>
-  const XHR = xhr || g.XMLHttpRequest
+  const XHR = xhr || g['XMLHttpRequest']
   if (!XHR || typeof XHR !== 'function') {
     throw new Error('XMLHttpRequest is not available')
   }

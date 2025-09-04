@@ -1,11 +1,26 @@
 {
   "name": "xhr-fetch-stream",
   "version": "1.0.0",
-  "main": "dist/xhr-fetch-stream.js",
-  "types": "dist/xhr-fetch-stream.d.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": "./lib/index.js",
+      "require": "./lib/index.cjs",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./lib/index.cjs",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "./lib"
+  ],
+  "browserslist": "extends @sanity/browserslist-config",
   "scripts": {
-    "build": "tsc",
+    "build": "pkg build --strict",
     "dev": "tsc --watch",
     "lint": "tsc --noEmit",
     "test": "vitest run",
@@ -23,6 +38,7 @@
   "license": "MIT",
   "description": "Super minimal fetch-like function using XMLHttpRequest that supports streaming",
   "devDependencies": {
+    "@sanity/pkg-utils": "^8.1.5",
     "@vitest/browser": "^3.2.4",
     "@vitest/ui": "^3.2.4",
     "jsdom": "^26.1.0",
