@@ -1,10 +1,10 @@
 import { AbortError } from "./errors";
+import { getXhr, type XmlHttpRequestLikeConstructor } from "./natives";
 import type {
   FetchLike,
   FetchLikeInit,
   FetchLikeResponse,
-  XHRConstructor,
-  XMLHttpRequestLike,
+  UrlLike,
 } from "./types";
 import { XhrResponse } from "./xhr-response";
 
@@ -15,19 +15,25 @@ const HEADERS_RECEIVED = 2;
  * (or environments that do not implement fetch body streaming, like React Native)
  *
  * @param url - The URL to fetch
- * @param reqInit - Request initialization options
+ * @param reqInit - Optional request initialization options
  * @returns Promise that resolves to a FetchLikeResponse
+ * @public
+ */
+export const xhrFetch: FetchLike = (url, reqInit) => xhrFetch_(url, reqInit);
+
+/**
  * @internal
  */
-export const xhrFetch: FetchLike = async (
-  url: string | URL,
-  reqInit: FetchLikeInit
+export const xhrFetch_ = async (
+  url: string | UrlLike,
+  reqInit?: FetchLikeInit,
+  XHR?: XmlHttpRequestLikeConstructor,
 ): Promise<FetchLikeResponse> => {
-  const urlString = url instanceof URL ? url.href : url;
+  const urlString = typeof url === "string" ? url : url.href;
 
   return new Promise((resolve, reject) => {
     const init = { ...reqInit };
-    const xhr = getXhr();
+    const xhr = getXhr(XHR);
 
     xhr.open("GET", urlString, true);
 
@@ -68,7 +74,7 @@ export const xhrFetch: FetchLike = async (
 
     xhr.onerror = () => {
       reject(
-        new Error(`Failed to fetch: HTTP ${xhr.status} ${xhr.statusText}`)
+        new Error(`Failed to fetch: HTTP ${xhr.status} ${xhr.statusText}`),
       );
     };
 
@@ -87,13 +93,3 @@ export const xhrFetch: FetchLike = async (
     }
   });
 };
-
-function getXhr(): XMLHttpRequestLike {
-  const g = globalThis as Record<string, unknown>;
-  const XHR = g.XMLHttpRequest;
-  if (!XHR || typeof XHR !== "function") {
-    throw new Error("XMLHttpRequest is not available");
-  }
-
-  return new (XHR as unknown as XHRConstructor)();
-}

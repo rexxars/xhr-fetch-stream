@@ -1,5 +1,6 @@
 import { AbortError } from "./errors";
-import type { ReaderLike, XMLHttpRequestLike } from "./types";
+import { getTextEncoder, type XMLHttpRequestLike } from "./natives";
+import type { ReaderLike } from "./types";
 
 const UNSENT = 0; // Also the state once cancelled
 const DONE = 4;
@@ -14,7 +15,7 @@ export class XhrStreamReader implements ReaderLike {
   private xhr: XMLHttpRequestLike;
   private position = 0;
   private cancelled = false;
-  private encoder = new TextEncoder();
+  private encoder = getTextEncoder();
   private pendingReject: ((reason: Error) => void) | null = null;
   private pendingResolve:
     | ((

@@ -1,8 +1,5 @@
-import type {
-  FetchLikeResponse,
-  ReaderLike,
-  XMLHttpRequestLike,
-} from "./types";
+import type { XMLHttpRequestLike } from "./natives";
+import type { FetchLikeResponse, ReaderLike } from "./types";
 import { XhrStreamReader } from "./xhr-stream-reader";
 
 /**

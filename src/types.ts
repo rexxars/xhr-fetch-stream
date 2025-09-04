@@ -1,12 +1,21 @@
 /**
+ * Absolute minimal URL-like interface defining only the parts we need to work with
+ *
+ * @public
+ */
+export interface UrlLike {
+  href: string;
+}
+
+/**
  * Stripped down version of `fetch()`, only defining the parts we care about.
  * This ensures it should work with "most" fetch implementations.
  *
  * @public
  */
 export type FetchLike = (
-  url: string | URL,
-  init: FetchLikeInit
+  url: string | UrlLike,
+  init: FetchLikeInit,
 ) => Promise<FetchLikeResponse>;
 
 /**
@@ -15,7 +24,7 @@ export type FetchLike = (
  * @public
  */
 export interface FetchLikeResponse {
-  readonly body: { getReader(): ReaderLike } | Response["body"] | null;
+  readonly body: { getReader(): ReaderLike } | null;
   readonly url: string;
   readonly status: number;
   readonly redirected: boolean;
@@ -32,7 +41,7 @@ export interface FetchLikeResponse {
 export interface FetchLikeInit {
   /** An AbortSignal to set request's signal. Typed as `any` because of polyfill inconsistencies. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  signal: { aborted: boolean } | any;
+  signal?: { aborted: boolean } | any;
 
   /** An object literal of request headers */
   headers?: {
@@ -60,37 +69,3 @@ export interface ReaderLike {
   >;
   cancel(): Promise<void>;
 }
-
-/**
- * Minimal XMLHttpRequest-like interface for legacy environments
- *
- * @internal
- */
-export interface XMLHttpRequestLike {
-  readonly readyState: number;
-  readonly responseText: string;
-  readonly responseURL: string;
-  readonly status: number;
-  readonly statusText: string;
-  withCredentials: boolean;
-  onreadystatechange: ((this: XMLHttpRequestLike, ev: unknown) => void) | null;
-  onabort: ((this: XMLHttpRequestLike, ev: unknown) => void) | null;
-  onprogress: ((this: XMLHttpRequestLike, ev: unknown) => void) | null;
-  onerror: ((this: XMLHttpRequestLike, ev: unknown) => void) | null;
-  ontimeout: ((this: XMLHttpRequestLike, ev: unknown) => void) | null;
-  abort(): void;
-  getResponseHeader(name: string): string | null;
-  open(method: string, url: string, async?: boolean): void;
-  send(data?: unknown): void;
-  setRequestHeader(name: string, value: string): void;
-}
-
-/**
- * Minimal XMLHttpRequest constructor interface for legacy environments
- *
- * @internal
- */
-export type XHRConstructor = {
-  new (): XMLHttpRequestLike;
-  prototype: XMLHttpRequestLike;
-};
