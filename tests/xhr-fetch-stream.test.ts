@@ -1,11 +1,11 @@
 import {describe, it, expect} from 'vitest'
-import {xhrFetch_} from '../src/xhr-fetch-stream'
+import {xhrFetch} from '../src/xhr-fetch-stream'
 
 describe('xhrFetch with real XMLHttpRequest', () => {
   it('should work with real API endpoint', async () => {
     const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
-    const response = await xhrFetch_(apiUrl, {
+    const response = await xhrFetch(apiUrl, {
       headers: {},
       cache: 'no-store',
       redirect: 'follow',
@@ -39,7 +39,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
   it('should handle URL objects', async () => {
     const apiUrl = new URL('https://espenhov.api.sanity.io/v1/ping')
 
-    const response = await xhrFetch_(apiUrl, {
+    const response = await xhrFetch(apiUrl, {
       headers: {},
       cache: 'no-store',
       redirect: 'follow',
@@ -54,7 +54,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
     const abortController = new AbortController()
     const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
-    const fetchPromise = xhrFetch_(apiUrl, {
+    const fetchPromise = xhrFetch(apiUrl, {
       headers: {},
       cache: 'no-store',
       redirect: 'follow',
@@ -71,7 +71,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
     const apiUrl = 'https://espenhov.api.sanity.io/v1/users/me'
 
     // This should not throw with credentials: include
-    const response = await xhrFetch_(apiUrl, {
+    const response = await xhrFetch(apiUrl, {
       headers: {},
       cache: 'no-store',
       redirect: 'follow',
@@ -85,7 +85,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
   it('should stream response body progressively', async () => {
     const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
-    const response = await xhrFetch_(apiUrl, {
+    const response = await xhrFetch(apiUrl, {
       headers: {},
       cache: 'no-store',
       redirect: 'follow',
@@ -119,7 +119,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
   it('should handle reader cancellation', async () => {
     const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
-    const response = await xhrFetch_(apiUrl, {
+    const response = await xhrFetch(apiUrl, {
       headers: {},
       cache: 'no-store',
       redirect: 'follow',
@@ -142,7 +142,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
     const apiUrl = 'https://espenhov.api.sanity.io/v1/ping'
 
     // This tests that headers don't cause errors
-    const response = await xhrFetch_(apiUrl, {
+    const response = await xhrFetch(apiUrl, {
       headers: {'X-Custom-Header': 'test-value'},
       cache: 'no-store',
       redirect: 'follow',
@@ -169,7 +169,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
       abortController.abort()
 
       await expect(
-        xhrFetch_(getSseUrl('immediate-before'), {
+        xhrFetch(getSseUrl('immediate-before'), {
           headers: {},
           cache: 'no-store',
           redirect: 'follow',
@@ -181,7 +181,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
     it('should handle cancellation immediately after request starts', async () => {
       const abortController = new AbortController()
 
-      const fetchPromise = xhrFetch_(getSseUrl('immediate-after'), {
+      const fetchPromise = xhrFetch(getSseUrl('immediate-after'), {
         headers: {},
         cache: 'no-store',
         redirect: 'follow',
@@ -197,7 +197,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
     it('should handle cancellation during streaming', async () => {
       const abortController = new AbortController()
 
-      const response = await xhrFetch_(getSseUrl('request-abort'), {
+      const response = await xhrFetch(getSseUrl('request-abort'), {
         headers: {},
         cache: 'no-store',
         redirect: 'follow',
@@ -242,7 +242,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
 
     it('should handle reader cancellation during streaming', async () => {
       try {
-        const response = await xhrFetch_(EXPORT_ENDPOINT, {
+        const response = await xhrFetch(EXPORT_ENDPOINT, {
           headers: {},
           cache: 'no-store',
           redirect: 'follow',
@@ -287,7 +287,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
     it('should handle multiple abort calls gracefully', async () => {
       const abortController = new AbortController()
 
-      const fetchPromise = xhrFetch_(getSseUrl('multiple-abort'), {
+      const fetchPromise = xhrFetch(getSseUrl('multiple-abort'), {
         headers: {},
         cache: 'no-store',
         redirect: 'follow',
@@ -309,7 +309,7 @@ describe('xhrFetch with real XMLHttpRequest', () => {
       for (const delay of timings) {
         const abortController = new AbortController()
 
-        const fetchPromise = xhrFetch_(getSseUrl('abort-timing'), {
+        const fetchPromise = xhrFetch(getSseUrl('abort-timing'), {
           headers: {},
           cache: 'no-store',
           redirect: 'follow',

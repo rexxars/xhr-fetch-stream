@@ -1,5 +1,5 @@
 import {describe, it, expect, vi, beforeEach} from 'vitest'
-import {xhrFetch_} from '../src/xhr-fetch-stream'
+import {xhrFetch} from '../src/xhr-fetch-stream'
 import {XhrResponse} from '../src/xhr-response'
 
 // Mock XMLHttpRequest
@@ -83,11 +83,7 @@ describe('xhrFetch unit tests', () => {
   it('should create XHR request with correct URL', async () => {
     const spy = vi.spyOn(mockXhr, 'open')
 
-    const promise = xhrFetch_(
-      'https://example.com/test',
-      {},
-      MockXHRConstructor,
-    )
+    const promise = xhrFetch('https://example.com/test', {}, MockXHRConstructor)
 
     expect(spy).toHaveBeenCalledWith('GET', 'https://example.com/test', true)
     await promise
@@ -97,7 +93,7 @@ describe('xhrFetch unit tests', () => {
     const spy = vi.spyOn(mockXhr, 'open')
     const url = new URL('https://example.com/test')
 
-    const promise = xhrFetch_(url, {}, MockXHRConstructor)
+    const promise = xhrFetch(url, {}, MockXHRConstructor)
 
     expect(spy).toHaveBeenCalledWith('GET', 'https://example.com/test', true)
     await promise
@@ -106,7 +102,7 @@ describe('xhrFetch unit tests', () => {
   it('should set request headers', async () => {
     const spy = vi.spyOn(mockXhr, 'setRequestHeader')
 
-    const promise = xhrFetch_(
+    const promise = xhrFetch(
       'https://example.com',
       {
         headers: {
@@ -123,7 +119,7 @@ describe('xhrFetch unit tests', () => {
   })
 
   it('should set withCredentials for include', async () => {
-    const promise = xhrFetch_(
+    const promise = xhrFetch(
       'https://example.com',
       {
         credentials: 'include',
@@ -137,7 +133,7 @@ describe('xhrFetch unit tests', () => {
 
   it('should set withCredentials to false for omit', async () => {
     mockXhr.withCredentials = true // Start with true
-    const promise = xhrFetch_(
+    const promise = xhrFetch(
       'https://example.com',
       {
         credentials: 'omit',
@@ -153,7 +149,7 @@ describe('xhrFetch unit tests', () => {
     const signal = {aborted: true, addEventListener: vi.fn()}
 
     await expect(
-      xhrFetch_('https://example.com', {signal}, MockXHRConstructor),
+      xhrFetch('https://example.com', {signal}, MockXHRConstructor),
     ).rejects.toThrow('Aborted')
   })
 
@@ -162,7 +158,7 @@ describe('xhrFetch unit tests', () => {
     const signal = {aborted: false, addEventListener: mockAddEventListener}
     const abortSpy = vi.spyOn(mockXhr, 'abort')
 
-    const promise = xhrFetch_(
+    const promise = xhrFetch(
       'https://example.com',
       {signal},
       MockXHRConstructor,
@@ -184,7 +180,7 @@ describe('xhrFetch unit tests', () => {
   it('should reject on XHR error', async () => {
     mockXhr.setStatus(404, 'Not Found')
 
-    const promise = xhrFetch_('https://example.com', {}, MockXHRConstructor)
+    const promise = xhrFetch('https://example.com', {}, MockXHRConstructor)
     // Simulate error before headers received - no setTimeout needed
     mockXhr.simulateError()
 
@@ -192,14 +188,14 @@ describe('xhrFetch unit tests', () => {
   })
 
   it('should reject on XHR timeout', async () => {
-    const promise = xhrFetch_('https://example.com', {}, MockXHRConstructor)
+    const promise = xhrFetch('https://example.com', {}, MockXHRConstructor)
     mockXhr.simulateTimeout()
 
     await expect(promise).rejects.toThrow('Request timeout')
   })
 
   it('should reject on XHR abort', async () => {
-    const promise = xhrFetch_('https://example.com', {}, MockXHRConstructor)
+    const promise = xhrFetch('https://example.com', {}, MockXHRConstructor)
     // Abort immediately, before headers are received
     mockXhr.abort()
 
@@ -210,7 +206,7 @@ describe('xhrFetch unit tests', () => {
     mockXhr.setStatus(200, 'OK')
     mockXhr.setResponseHeaders({'Content-Type': 'application/json'})
 
-    const response = await xhrFetch_(
+    const response = await xhrFetch(
       'https://example.com',
       {},
       MockXHRConstructor,
@@ -227,7 +223,7 @@ describe('xhrFetch unit tests', () => {
     // @ts-ignore
     delete globalThis.XMLHttpRequest
 
-    await expect(xhrFetch_('https://example.com', {})).rejects.toThrow(
+    await expect(xhrFetch('https://example.com', {})).rejects.toThrow(
       'XMLHttpRequest is not available',
     )
 
@@ -240,7 +236,7 @@ describe('xhrFetch unit tests', () => {
     })
 
     await expect(
-      xhrFetch_('https://example.com', {}, MockXHRConstructor),
+      xhrFetch('https://example.com', {}, MockXHRConstructor),
     ).rejects.toThrow('Network error')
   })
 })

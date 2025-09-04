@@ -19,12 +19,13 @@ const HEADERS_RECEIVED = 2
  * @returns Promise that resolves to a FetchLikeResponse
  * @public
  */
-export const xhrFetch: FetchLike = (url, reqInit) => xhrFetch_(url, reqInit)
+export const xhrFetchStream: FetchLike = (url, reqInit) =>
+  xhrFetch(url, reqInit)
 
 /**
  * @internal
  */
-export const xhrFetch_ = async (
+export const xhrFetch = async (
   url: string | UrlLike,
   reqInit?: FetchLikeInit,
   XHR?: XmlHttpRequestLikeConstructor,
