@@ -16,14 +16,14 @@ export class XhrStreamReader implements ReaderLike {
   private position = 0;
   private cancelled = false;
   private encoder = getTextEncoder();
-  private pendingReject: ((reason: Error) => void) | null = null;
-  private pendingResolve:
-    | ((
-        value:
-          | { done: false; value: Uint8Array }
-          | { done: true; value?: undefined }
-      ) => void)
-    | null = null;
+  private pendingRead: {
+    resolve: (
+      value:
+        | { done: false; value: Uint8Array }
+        | { done: true; value?: undefined }
+    ) => void;
+    reject: (reason: Error) => void;
+  } | null = null;
 
   constructor(xhr: XMLHttpRequestLike) {
     this.xhr = xhr;
@@ -32,32 +32,52 @@ export class XhrStreamReader implements ReaderLike {
 
     // Since this is internal we can safely overwrite the existing handler
     this.xhr.onreadystatechange = () => {
-      if (this.xhr.readyState === DONE && this.pendingResolve) {
-        this.pendingResolve({ done: true, value: undefined });
-        this.pendingResolve = null;
-        this.pendingReject = null;
+      if (this.xhr.readyState === DONE && this.pendingRead) {
+        this.resolvePendingRead();
       }
     };
   }
 
+  private getNewContent(): { content: string; hasContent: boolean } {
+    const responseText = this.xhr.responseText || "";
+    const newContent = responseText.slice(this.position);
+    return {
+      content: newContent,
+      hasContent: newContent.length > 0,
+    };
+  }
+
+  private consumeContent(content: string): Uint8Array {
+    this.position += content.length;
+    return this.encoder.encode(content);
+  }
+
+  private resolvePendingRead() {
+    if (!this.pendingRead) return;
+
+    const { content, hasContent } = this.getNewContent();
+
+    if (hasContent) {
+      const encoded = this.consumeContent(content);
+      this.pendingRead.resolve({ done: false, value: encoded });
+      this.pendingRead = null;
+    } else if (this.xhr.readyState === DONE) {
+      this.pendingRead.resolve({ done: true, value: undefined });
+      this.pendingRead = null;
+    }
+    // If no content and not done, keep the pending promise alive
+  }
+
   private handleProgress() {
-    if (!this.pendingResolve || !this.pendingReject) return;
+    if (!this.pendingRead) return;
 
     if (this.isCancelled()) {
-      this.pendingReject(new AbortError());
+      this.pendingRead.reject(new AbortError());
+      this.pendingRead = null;
       return;
     }
 
-    const responseText = this.xhr.responseText || "";
-    const newContent = responseText.slice(this.position);
-
-    if (newContent.length > 0) {
-      this.position = responseText.length;
-      const encoded = this.encoder.encode(newContent);
-      this.pendingResolve({ done: false, value: encoded });
-      this.pendingResolve = null;
-      this.pendingReject = null;
-    }
+    this.resolvePendingRead();
   }
 
   async read(): Promise<
@@ -69,22 +89,20 @@ export class XhrStreamReader implements ReaderLike {
         return;
       }
 
+      const { content, hasContent } = this.getNewContent();
+
+      if (hasContent) {
+        const encoded = this.consumeContent(content);
+        resolve({ done: false, value: encoded });
+        return;
+      }
+
       if (this.xhr.readyState === DONE) {
         resolve({ done: true, value: undefined });
         return;
       }
 
-      const responseText = this.xhr.responseText || "";
-      const newContent = responseText.slice(this.position);
-
-      if (newContent.length > 0) {
-        this.position = responseText.length;
-        resolve({ done: false, value: this.encoder.encode(newContent) });
-        return;
-      }
-
-      this.pendingResolve = resolve;
-      this.pendingReject = reject;
+      this.pendingRead = { resolve, reject };
     });
   }
 
@@ -97,8 +115,9 @@ export class XhrStreamReader implements ReaderLike {
     if (this.xhr.readyState !== DONE && this.xhr.readyState !== UNSENT) {
       this.xhr.abort();
     }
-    if (this.pendingReject) {
-      this.pendingReject(new AbortError());
+    if (this.pendingRead) {
+      this.pendingRead.reject(new AbortError());
+      this.pendingRead = null;
     }
   }
 }

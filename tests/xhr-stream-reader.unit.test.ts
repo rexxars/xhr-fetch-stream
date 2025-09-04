@@ -270,4 +270,46 @@ describe("XhrStreamReader unit tests", () => {
 
     await expect(readPromise).rejects.toThrow("Aborted");
   });
+
+  it("should return response body when request completes without progress events", async () => {
+    // Simulate a scenario where XHR completes without emitting progress events
+    // but has response content that needs to be read
+    mockXhr.responseText = "Response content from server";
+
+    // Simulate request going directly to DONE state without progress events
+    mockXhr.simulateStateChange(4); // DONE
+
+    const result = await reader.read();
+
+    expect(result.done).toBe(false);
+    expect(new TextDecoder().decode(result.value)).toBe(
+      "Response content from server",
+    );
+
+    // Next read should indicate completion
+    const result2 = await reader.read();
+    expect(result2.done).toBe(true);
+  });
+
+  it("should return remaining content when state changes to DONE with pending read", async () => {
+    mockXhr.responseText = "Initial";
+    await reader.read(); // Consume initial content
+
+    // Start a read that will wait
+    const readPromise = reader.read();
+
+    // Simulate more content arriving and request completing without progress event
+    setTimeout(() => {
+      mockXhr.responseText = "Initial Additional content";
+      mockXhr.simulateStateChange(4); // DONE
+    }, 10);
+
+    const result = await readPromise;
+    expect(result.done).toBe(false);
+    expect(new TextDecoder().decode(result.value)).toBe(" Additional content");
+
+    // Next read should indicate completion
+    const result2 = await reader.read();
+    expect(result2.done).toBe(true);
+  });
 });
