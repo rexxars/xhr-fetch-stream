@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { XhrResponse } from "../src/xhr-response";
-import { XhrStreamReader } from "../src/xhr-stream-reader";
+import { createXhrStreamReader } from "../src/xhr-stream-reader";
 
 // Mock XMLHttpRequest
 class MockXMLHttpRequest {
@@ -17,9 +17,9 @@ class MockXMLHttpRequest {
   }
 }
 
-// Mock XhrStreamReader
+// Mock createXhrStreamReader
 vi.mock("../src/xhr-stream-reader", () => ({
-  XhrStreamReader: vi.fn().mockImplementation(() => ({
+  createXhrStreamReader: vi.fn().mockImplementation(() => ({
     read: vi.fn(),
     cancel: vi.fn(),
   })),
@@ -99,7 +99,7 @@ describe("XhrResponse unit tests", () => {
     const response = new XhrResponse(mockXhr as any, "https://example.com");
     const reader = response.body.getReader();
 
-    expect(XhrStreamReader).toHaveBeenCalledWith(mockXhr);
+    expect(createXhrStreamReader).toHaveBeenCalledWith(mockXhr);
     expect(reader).toBeDefined();
   });
 

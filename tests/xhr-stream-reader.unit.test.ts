@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { XhrStreamReader } from "../src/xhr-stream-reader";
+import { createXhrStreamReader } from "../src/xhr-stream-reader";
 import { AbortError } from "../src/errors";
+import type { ReaderLike } from "../src/types";
 
 // Mock XMLHttpRequest
 class MockXMLHttpRequest {
@@ -41,13 +42,13 @@ class MockXMLHttpRequest {
 
 describe("XhrStreamReader unit tests", () => {
   let mockXhr: MockXMLHttpRequest;
-  let reader: XhrStreamReader;
+  let reader: ReaderLike;
 
   beforeEach(() => {
     mockXhr = new MockXMLHttpRequest();
     // Set to active state to avoid being considered cancelled
     mockXhr.readyState = 2; // HEADERS_RECEIVED
-    reader = new XhrStreamReader(mockXhr as any);
+    reader = createXhrStreamReader(mockXhr as any);
   });
 
   afterEach(() => {

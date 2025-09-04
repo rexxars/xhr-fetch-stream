@@ -6,118 +6,117 @@ const UNSENT = 0; // Also the state once cancelled
 const DONE = 4;
 
 /**
- * A streaming reader that reads chunks from an XMLHttpRequest progressively
- * Implements the ReaderLike interface to be compatible with EventSource
+ * Creates a streaming reader that reads chunks from an XMLHttpRequest progressively
+ * Returns an object that implements the ReaderLike interface to be compatible with EventSource
  *
  * @internal
  */
-export class XhrStreamReader implements ReaderLike {
-  private xhr: XMLHttpRequestLike;
-  private position = 0;
-  private cancelled = false;
-  private encoder = getTextEncoder();
-  private pendingRead: {
+export const createXhrStreamReader = (xhr: XMLHttpRequestLike): ReaderLike => {
+  let position = 0;
+  let cancelled = false;
+  const encoder = getTextEncoder();
+  let pendingRead: {
     resolve: (
       value:
         | { done: false; value: Uint8Array }
-        | { done: true; value?: undefined }
+        | { done: true; value?: undefined },
     ) => void;
     reject: (reason: Error) => void;
   } | null = null;
 
-  constructor(xhr: XMLHttpRequestLike) {
-    this.xhr = xhr;
-    this.xhr.onprogress = () => this.handleProgress();
-    this.xhr.onabort = () => this.cancel();
-
-    // Since this is internal we can safely overwrite the existing handler
-    this.xhr.onreadystatechange = () => {
-      if (this.xhr.readyState === DONE && this.pendingRead) {
-        this.resolvePendingRead();
-      }
-    };
-  }
-
-  private getNewContent(): { content: string; hasContent: boolean } {
-    const responseText = this.xhr.responseText || "";
-    const newContent = responseText.slice(this.position);
+  function getNewContent(): { content: string; hasContent: boolean } {
+    const responseText = xhr.responseText || "";
+    const newContent = responseText.slice(position);
     return {
       content: newContent,
       hasContent: newContent.length > 0,
     };
   }
 
-  private consumeContent(content: string): Uint8Array {
-    this.position += content.length;
-    return this.encoder.encode(content);
+  function consumeContent(content: string): Uint8Array {
+    position += content.length;
+    return encoder.encode(content);
   }
 
-  private resolvePendingRead() {
-    if (!this.pendingRead) return;
+  function isCancelled() {
+    return cancelled || xhr.readyState === UNSENT;
+  }
 
-    const { content, hasContent } = this.getNewContent();
+  function resolvePendingRead() {
+    if (!pendingRead) return;
+
+    const { content, hasContent } = getNewContent();
 
     if (hasContent) {
-      const encoded = this.consumeContent(content);
-      this.pendingRead.resolve({ done: false, value: encoded });
-      this.pendingRead = null;
-    } else if (this.xhr.readyState === DONE) {
-      this.pendingRead.resolve({ done: true, value: undefined });
-      this.pendingRead = null;
+      const encoded = consumeContent(content);
+      pendingRead.resolve({ done: false, value: encoded });
+      pendingRead = null;
+    } else if (xhr.readyState === DONE) {
+      pendingRead.resolve({ done: true, value: undefined });
+      pendingRead = null;
     }
     // If no content and not done, keep the pending promise alive
   }
 
-  private handleProgress() {
-    if (!this.pendingRead) return;
+  function handleProgress() {
+    if (!pendingRead) return;
 
-    if (this.isCancelled()) {
-      this.pendingRead.reject(new AbortError());
-      this.pendingRead = null;
+    if (isCancelled()) {
+      pendingRead.reject(new AbortError());
+      pendingRead = null;
       return;
     }
 
-    this.resolvePendingRead();
+    resolvePendingRead();
   }
 
-  async read(): Promise<
+  async function read(): Promise<
     { done: false; value: Uint8Array } | { done: true; value?: undefined }
   > {
     return new Promise((resolve, reject) => {
-      if (this.isCancelled()) {
+      if (isCancelled()) {
         reject(new AbortError());
         return;
       }
 
-      const { content, hasContent } = this.getNewContent();
+      const { content, hasContent } = getNewContent();
 
       if (hasContent) {
-        const encoded = this.consumeContent(content);
+        const encoded = consumeContent(content);
         resolve({ done: false, value: encoded });
         return;
       }
 
-      if (this.xhr.readyState === DONE) {
+      if (xhr.readyState === DONE) {
         resolve({ done: true, value: undefined });
         return;
       }
 
-      this.pendingRead = { resolve, reject };
+      pendingRead = { resolve, reject };
     });
   }
 
-  private isCancelled() {
-    return this.cancelled || this.xhr.readyState === UNSENT;
+  async function cancel(): Promise<void> {
+    cancelled = true;
+    if (xhr.readyState !== DONE && xhr.readyState !== UNSENT) {
+      xhr.abort();
+    }
+    if (pendingRead) {
+      pendingRead.reject(new AbortError());
+      pendingRead = null;
+    }
   }
 
-  async cancel(): Promise<void> {
-    this.cancelled = true;
-    if (this.xhr.readyState !== DONE && this.xhr.readyState !== UNSENT) {
-      this.xhr.abort();
+  // Set up event handlers
+  xhr.onprogress = handleProgress;
+  xhr.onabort = () => cancel();
+
+  // Since this is internal we can safely overwrite the existing handler
+  xhr.onreadystatechange = () => {
+    if (xhr.readyState === DONE && pendingRead) {
+      resolvePendingRead();
     }
-    if (this.pendingRead) {
-      this.pendingRead.reject(new AbortError());
-      this.pendingRead = null;
-    }
-  }
-}
+  };
+
+  return { read, cancel };
+};

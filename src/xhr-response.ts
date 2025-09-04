@@ -1,6 +1,6 @@
 import type { XMLHttpRequestLike } from "./natives";
 import type { FetchLikeResponse, ReaderLike } from "./types";
-import { XhrStreamReader } from "./xhr-stream-reader";
+import { createXhrStreamReader } from "./xhr-stream-reader";
 
 /**
  * A minimal Response-like object that wraps an XMLHttpRequest
@@ -25,7 +25,7 @@ export class XhrResponse implements FetchLikeResponse {
     };
 
     this.body = {
-      getReader: () => new XhrStreamReader(xhr),
+      getReader: () => createXhrStreamReader(xhr),
     };
   }
 }
