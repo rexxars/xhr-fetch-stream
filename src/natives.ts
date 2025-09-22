@@ -55,7 +55,7 @@ export function getTextEncoder(): TextEncoderLike {
     typeof TextEncoder !== 'function' ||
     typeof TextEncoder.constructor !== 'function'
   ) {
-    throw new Error('TextEncoder is not available')
+    throw notAvailable('TextEncoder')
   }
 
   return new TextEncoder()
@@ -74,8 +74,12 @@ export function getXhr(
   const g = globalThis as Record<string, unknown>
   const XHR = xhr || g['XMLHttpRequest']
   if (!XHR || typeof XHR !== 'function') {
-    throw new Error('XMLHttpRequest is not available')
+    throw notAvailable('XMLHttpRequest')
   }
 
   return new (XHR as unknown as XmlHttpRequestLikeConstructor)()
+}
+
+function notAvailable(name: string): Error {
+  return new Error(`${name} is not available`)
 }
